@@ -1,0 +1,31 @@
+{% extends 'results/base.html' %}
+
+{% block content %}
+<div style="display: flex; align-items: center; gap: 12px; margin-bottom: 32px;">
+    <a href="{% url 'student_list' %}" class="btn btn-secondary" style="padding: 10px 16px;">← Back</a>
+    <h1 class="page-title" style="margin-bottom: 0;">🗑 Delete Student</h1>
+</div>
+
+<div style="max-width: 500px;">
+    <div class="card" style="text-align: center; padding: 48px 36px;">
+
+        <div style="font-size: 3.5rem; margin-bottom: 20px; opacity: 0.8;">⚠️</div>
+
+        <h2 style="color: #fca5a5; margin-bottom: 16px; font-size: 1.5rem; font-weight: 800;">Are you sure?</h2>
+
+        <p style="color: #94a3b8; margin-bottom: 12px; font-size: 0.9rem;">You are about to delete:</p>
+        <p style="color: #e2e8f0; font-weight: 700; font-size: 1.1rem; margin-bottom: 6px;">{{ student.name }}</p>
+        <p style="color: #64748b; font-size: 0.85rem; margin-bottom: 32px;">Roll No: {{ student.roll_number }} • Class: {{ student.grade }}</p>
+
+        <p style="color: #f87171; font-size: 0.9rem; margin-bottom: 32px; background: rgba(248, 113, 113, 0.1); padding: 14px; border-radius: 10px; border: 1px solid rgba(248, 113, 113, 0.2);">
+            ⚠️ This will also delete all subject results for this student. This action cannot be undone!
+        </p>
+
+        <form method="POST" style="display: flex; gap: 12px; justify-content: center;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">🗑 Yes, Delete</button>
+            <a href="{% url 'student_detail' student.pk %}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends 'results/base.html' %}
+
+{% block content %}
+<div style="display: flex; align-items: center; gap: 12px; margin-bottom: 32px;">
+    <a href="{% url 'student_list' %}" class="btn btn-secondary" style="padding: 10px 16px;">← Back</a>
+    <h1 class="page-title" style="margin-bottom: 0;">➕ Add New Student</h1>
+</div>
+
+<div style="max-width: 700px;">
+    <form method="POST">
+        {% csrf_token %}
+
+        {% if error %}
+        <div style="background: rgba(248, 113, 113, 0.1); color: #fca5a5; padding: 14px 16px; border-radius: 10px; margin-bottom: 20px; font-size: 0.9rem; border: 1px solid rgba(248, 113, 113, 0.2); display: flex; align-items: center; gap: 10px;">
+            ⚠️ {{ error }}
+        </div>
+        {% endif %}
+
+        <!-- Student Info -->
+        <div class="card" style="margin-bottom: 24px;">
+            <h3 style="color: #cbd5e1; font-size: 0.85rem; text-transform: uppercase; margin-bottom: 22px; letter-spacing: 0.1em; font-weight: 700;">📋 Student Information</h3>
+
+            <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" name="name" placeholder="e.g. John Doe" required />
+            </div>
+
+            <div class="form-group">
+                <label>Roll Number *</label>
+                <input type="text" name="roll_number" placeholder="e.g. 2024001" required />
+            </div>
+
+            <div class="form-group">
+                <label>Email (optional)</label>
+                <input type="email" name="email" placeholder="e.g. john@email.com" />
+            </div>
+
+            <div class="form-group">
+                <label>Class / Grade *</label>
+                <input type="text" name="grade" placeholder="e.g. 10A, 11B, 12C" required />
+            </div>
+        </div>
+
+        <!-- Subjects -->
+        <div class="card" style="margin-bottom: 24px;">
+            <h3 style="color: #cbd5e1; font-size: 0.85rem; text-transform: uppercase; margin-bottom: 22px; letter-spacing: 0.1em; font-weight: 700;">📚 Subject Results</h3>
+
+            <div id="subjectsContainer">
+                <!-- Subject Row 1 -->
+                <div class="subject-row" style="display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 12px; margin-bottom: 14px; align-items: end;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Subject Name</label>
+                        <input type="text" name="subject_name" placeholder="e.g. Mathematics" />
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Marks</label>
+                        <input type="number" name="subject_marks" placeholder="85" min="0" />
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Out of</label>
+                        <input type="number" name="subject_total" placeholder="100" min="1" value="100" />
+                    </div>
+                    <button type="button" onclick="removeSubject(this)" style="padding: 12px 14px; background: rgba(248, 113, 113, 0.15); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.3); border-radius: 10px; cursor: pointer; font-size: 1rem; transition: all 0.2s; font-weight: 600;">✕</button>
+                </div>
+            </div>
+
+            <!-- Add Subject Button -->
+            <button type="button" onclick="addSubject()" class="btn btn-secondary" style="margin-top: 12px;">
+                ➕ Add Another Subject
+            </button>
+        </div>
+
+        <!-- Submit -->
+        <div style="display: flex; gap: 12px;">
+            <button type="submit" class="btn btn-primary">✅ Save Student</button>
+            <a href="{% url 'student_list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    function addSubject() {
+        const container = document.getElementById('subjectsContainer');
+        const row = document.createElement('div');
+        row.className = 'subject-row';
+        row.style.cssText = 'display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 12px; margin-bottom: 14px; align-items: end;';
+        row.innerHTML = `
+            <div class="form-group" style="margin-bottom: 0;">
+                <label>Subject Name</label>
+                <input type="text" name="subject_name" placeholder="e.g. Science" />
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label>Marks</label>
+                <input type="number" name="subject_marks" placeholder="85" min="0" />
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label>Out of</label>
+                <input type="number" name="subject_total" placeholder="100" min="1" value="100" />
+            </div>
+            <button type="button" onclick="removeSubject(this)" style="padding: 12px 14px; background: rgba(248, 113, 113, 0.15); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.3); border-radius: 10px; cursor: pointer; font-size: 1rem; transition: all 0.2s; font-weight: 600;">✕</button>
+        `;
+        container.appendChild(row);
+    }
+
+    function removeSubject(btn) {
+        const rows = document.querySelectorAll('.subject-row');
+        if (rows.length > 1) {
+            btn.parentElement.remove();
+        }
+    }
+</script>
+{% endblock %}

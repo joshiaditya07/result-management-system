@@ -1,0 +1,152 @@
+{% extends 'results/base.html' %}
+
+{% block content %}
+<h1 class="page-title">📊 Dashboard</h1>
+
+<!-- Stats Row -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="label">Total Students</div>
+        <div class="value">{{ total_students }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">Class Average</div>
+        <div class="value">{{ class_average }}%</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">Top Grade</div>
+        <div class="value">{{ grade_counts.Aplus }}</div>
+        <div class="label">students with A+</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">Failing</div>
+        <div class="value" style="background: linear-gradient(135deg, #f87171, #fb7185); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">{{ grade_counts.F }}</div>
+        <div class="label">students with F</div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="grid-2" style="margin-bottom: 32px;">
+
+    <!-- Grade Distribution Chart -->
+    <div class="card">
+        <h3 style="margin-bottom: 20px; color: #cbd5e1; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700;">📈 Grade Distribution</h3>
+        <canvas id="gradeChart" height="220"></canvas>
+    </div>
+
+    <!-- Top Students -->
+    <div class="card">
+        <h3 style="margin-bottom: 20px; color: #cbd5e1; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700;">🏆 Top Students</h3>
+        {% if top_students %}
+            {% for student in top_students %}
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid rgba(51, 65, 85, 0.3); transition: all 0.2s;">
+                <div style="display: flex; align-items: center; gap: 14px; flex: 1;">
+                    <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #818cf8, #a78bfa); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem; flex-shrink: 0;">
+                        {{ forloop.counter }}
+                    </div>
+                    <div>
+                        <div style="font-weight: 700; font-size: 0.9rem; color: #e2e8f0;">{{ student.name }}</div>
+                        <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 2px;">{{ student.grade }} • {{ student.roll_number }}</div>
+                    </div>
+                </div>
+                <div style="text-align: right;">
+                    <div style="font-weight: 800; background: linear-gradient(135deg, #818cf8, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-size: 0.95rem;">{{ student.get_average }}%</div>
+                    <div style="font-size: 0.75rem; color: #34d399; margin-top: 2px; font-weight: 600;">{{ student.get_grade_letter }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="color: #64748b; text-align: center; padding: 40px 0; font-size: 0.9rem;">No students yet. <a href="{% url 'add_student' %}" style="color: #818cf8; text-decoration: none; font-weight: 600;">Add one →</a></p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Recent Students Table -->
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h3 style="color: #cbd5e1; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700;">📚 Recent Students</h3>
+        <a href="{% url 'add_student' %}" class="btn btn-primary">➕ Add Student</a>
+    </div>
+
+    {% if students %}
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Roll No.</th>
+                <th>Grade</th>
+                <th>Average</th>
+                <th>Letter</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+            <tr>
+                <td><strong style="color: #e2e8f0;">{{ student.name }}</strong></td>
+                <td style="color: #818cf8; font-weight: 500;">{{ student.roll_number }}</td>
+                <td>{{ student.grade }}</td>
+                <td><strong style="color: #cbd5e1;">{{ student.get_average }}%</strong></td>
+                <td>
+                    {% with letter=student.get_grade_letter %}
+                    {% if letter == 'Aplus' %}
+                        <span class="badge badge-green">A+</span>
+                    {% elif letter == 'A' %}
+                        <span class="badge badge-green">A</span>
+                    {% elif letter == 'B' or letter == 'C' %}
+                        <span class="badge badge-blue">{{ letter }}</span>
+                    {% elif letter == 'D' %}
+                        <span class="badge badge-yellow">{{ letter }}</span>
+                    {% else %}
+                        <span class="badge badge-red">{{ letter }}</span>
+                    {% endif %}
+                    {% endwith %}
+                </td>
+                <td><a href="{% url 'student_detail' student.pk %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;">👁 View</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p style="color: #64748b; text-align: center; padding: 40px 0; font-size: 0.9rem;">No students yet. <a href="{% url 'add_student' %}" style="color: #818cf8; text-decoration: none; font-weight: 600;">Add your first student →</a></p>
+    {% endif %}
+</div>
+
+<script>
+    const ctx = document.getElementById('gradeChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['A+', 'A', 'B', 'C', 'D', 'F'],
+            datasets: [{
+                data: [
+                    {{ grade_counts.Aplus }},
+                    {{ grade_counts.A }},
+                    {{ grade_counts.B }},
+                    {{ grade_counts.C }},
+                    {{ grade_counts.D }},
+                    {{ grade_counts.F }}
+                ],
+                backgroundColor: [
+                    '#818cf8',
+                    '#34d399',
+                    '#60a5fa',
+                    '#fbbf24',
+                    '#f97316',
+                    '#f87171',
+                ],
+                borderWidth: 0,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { color: '#94a3b8', padding: 16, font: { size: 12 } }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

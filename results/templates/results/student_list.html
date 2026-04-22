@@ -1,0 +1,91 @@
+{% extends 'results/base.html' %}
+
+{% block content %}
+<h1 class="page-title">👨‍🎓 All Students</h1>
+
+<!-- Search Bar -->
+<div class="search-bar">
+    <form method="GET" style="display: flex; gap: 12px; width: 100%;">
+        <input
+            type="text"
+            name="q"
+            placeholder="🔍 Search students by name..."
+            value="{{ query }}"
+        />
+        <button type="submit" class="btn btn-primary">Search</button>
+        {% if query %}
+            <a href="{% url 'student_list' %}" class="btn btn-secondary">✕ Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+<!-- Students Table -->
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h3 style="color: #cbd5e1; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700;">
+            {% if query %}
+                Results for "{{ query }}" <span style="color: #818cf8; font-weight: 600;">({{ students.count }} found)</span>
+            {% else %}
+                All Students <span style="color: #818cf8; font-weight: 600;">({{ students.count }})</span>
+            {% endif %}
+        </h3>
+        <a href="{% url 'add_student' %}" class="btn btn-primary">➕ Add Student</a>
+    </div>
+
+    {% if students %}
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Roll No.</th>
+                <th>Class</th>
+                <th>Email</th>
+                <th>Average</th>
+                <th>Grade</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+            <tr>
+                <td><strong style="color: #e2e8f0;">{{ student.name }}</strong></td>
+                <td style="color: #818cf8; font-weight: 500;">{{ student.roll_number }}</td>
+                <td>{{ student.grade }}</td>
+                <td style="color: #94a3b8;">{{ student.email|default:"—" }}</td>
+                <td><strong style="color: #cbd5e1;">{{ student.get_average }}%</strong></td>
+                <td>
+                    {% with letter=student.get_grade_letter %}
+                    {% if letter == 'Aplus' %}
+                        <span class="badge badge-green">A+</span>
+                    {% elif letter == 'A' %}
+                        <span class="badge badge-green">A</span>
+                    {% elif letter == 'B' or letter == 'C' %}
+                        <span class="badge badge-blue">{{ letter }}</span>
+                    {% elif letter == 'D' %}
+                        <span class="badge badge-yellow">{{ letter }}</span>
+                    {% else %}
+                        <span class="badge badge-red">{{ letter }}</span>
+                    {% endif %}
+                    {% endwith %}
+                </td>
+                <td style="display: flex; gap: 8px;">
+                    <a href="{% url 'student_detail' student.pk %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;">👁 View</a>
+                    <a href="{% url 'delete_student' student.pk %}" class="btn btn-danger" style="padding: 6px 12px; font-size: 0.8rem;">🗑 Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <div style="text-align: center; padding: 60px 0; color: #64748b;">
+            {% if query %}
+                <p style="font-size: 1.1rem; margin-bottom: 12px;">No students found for "{{ query }}"</p>
+                <a href="{% url 'student_list' %}" style="color: #818cf8; text-decoration: none; font-weight: 600;">Show all students →</a>
+            {% else %}
+                <p style="font-size: 1.1rem; margin-bottom: 16px;">📚 No students yet!</p>
+                <a href="{% url 'add_student' %}" class="btn btn-primary">➕ Add First Student</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
